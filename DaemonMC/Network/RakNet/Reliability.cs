@@ -34,7 +34,6 @@ namespace DaemonMC.Network.RakNet
 
     public class Reliability
     {
-        public static uint reliableIndex = 0;
         private const int MaxFragmentCount = 8192;
         private const int MaxPendingSplits = 16;
         private const uint ReliableWindow = 2048;
@@ -193,7 +192,6 @@ namespace DaemonMC.Network.RakNet
             var acks = new List<ACKdata> { new ACKdata { sequenceNumber = sequence } };
             PacketEncoder encoder = PacketEncoderPool.Get(decoder.clientEp);
             new ACK { ACKs = acks }.EncodePacket(encoder);
-            Server.AckOut++;
         }
 
         private static byte[] ReassemblePacket(FragmentedPacket fragment)
@@ -262,8 +260,8 @@ namespace DaemonMC.Network.RakNet
 
                     if (reliabilityType == ReliabilityType.reliable || reliabilityType == ReliabilityType.reliableOrdered || reliabilityType == ReliabilityType.reliableSequenced || reliabilityType == ReliabilityType.reliableACK || reliabilityType == ReliabilityType.reliableOrderedACK)
                     {
-                        encoder.WriteUInt24LE(reliableIndex);
-                        reliableIndex++;
+                        encoder.WriteUInt24LE(session.reliableIndex);
+                        session.reliableIndex++;
                     }
 
                     if (reliabilityType == ReliabilityType.unreliableSequenced || reliabilityType == ReliabilityType.reliableOrdered || reliabilityType == ReliabilityType.reliableSequenced || reliabilityType == ReliabilityType.reliableOrderedACK)
@@ -319,14 +317,12 @@ namespace DaemonMC.Network.RakNet
                 //sentPackets.Remove(sequenceNumber); todo uncommenting like this could leak memory without proper NACK impl. but well see.
                 Server.Sock.SendTo(data, clientEp);
                 Log.debug($"[RakNet] Received NACK {sequenceNumber} from {clientEp.Address}. Resending... OK", ConsoleColor.DarkYellow);
-                Server.Rsent++;
             }
             else
             {
                 Log.debug($"[RakNet] Received NACK {sequenceNumber} from {clientEp.Address}. Resending... FAILED. Unexpected sequence number", ConsoleColor.DarkYellow);
             }
             // Log.debug($"[RakNet] Currently unacknowledged messages({sentPackets.Count}):[{string.Join(", ", sentPackets.Keys)}]", ConsoleColor.DarkYellow);
-            Server.NackIn++;
             session.Nacks++;
             if (session.Nacks > 30)
             {

@@ -117,15 +117,26 @@ namespace DaemonMC.Level
 
         public void Send(Packet packet, long selfId = -1)
         {
+            var serialized = new Dictionary<int, byte[]>(1);
             foreach (var dest in OnlinePlayers)
             {
                 if (dest.Value.EntityID == selfId)
                 {
                     continue;
                 }
-                PacketEncoder encoder = PacketEncoderPool.Get(dest.Value);
-                packet.EncodePacket(encoder);
+                SendSerialized(packet, dest.Value, serialized);
             }
+        }
+
+        internal static void SendSerialized(Packet packet, Player dest, Dictionary<int, byte[]> serialized)
+        {
+            PacketEncoder encoder = PacketEncoderPool.Get(dest);
+            if (!serialized.TryGetValue(encoder.protocolVersion, out var bytes))
+            {
+                bytes = packet.Serialize(encoder.protocolVersion);
+                serialized[encoder.protocolVersion] = bytes;
+            }
+            packet.EncodeSerialized(encoder, bytes);
         }
 
         public void SendLevelEvent(Vector3 pos, LevelEvents value, int data = 0)
@@ -412,73 +423,13 @@ namespace DaemonMC.Level
                 }
             }
 
-            var packet3 = new PlayerList
-            {
-                UUID = player.UUID,
-                EntityId = player.EntityID,
-                Username = player.Username,
-                XUID = player.XUID,
-                Skin = player.Skin
-            };
-            Send(packet3);
-
             foreach (Player onlinePlayer in OnlinePlayers.Values)
             {
-                var packet4 = new PlayerList
+                player.SendPlayerListEntry(onlinePlayer); // the new player, to everyone (its own client included)
+                if (onlinePlayer != player)
                 {
-                    UUID = onlinePlayer.UUID,
-                    EntityId = onlinePlayer.EntityID,
-                    Username = onlinePlayer.Username,
-                    XUID = onlinePlayer.XUID,
-                    Skin = onlinePlayer.Skin
-                };
-                Send(packet4);
-
-                if (onlinePlayer == player) { continue; }
-
-                var packet = new AddPlayer
-                {
-                    UUID = player.UUID,
-                    Username = player.Username,
-                    EntityId = player.EntityID,
-                    Position = player.Position,
-                    Metadata = player.Metadata,
-                    Layers = player.Abilities,
-                    Item = player.Inventory.GetHand()
-                };
-                onlinePlayer.Send(packet);
-
-                var armor = new MobArmorEquipment
-                {
-                    EntityId = player.EntityID,
-                    Head = player.Inventory.Head,
-                    Chest = player.Inventory.Chest,
-                    Legs = player.Inventory.Legs,
-                    Feet = player.Inventory.Feets
-                };
-                onlinePlayer.Send(armor);
-
-                var packet2 = new AddPlayer
-                {
-                    UUID = onlinePlayer.UUID,
-                    Username = onlinePlayer.Username,
-                    EntityId = onlinePlayer.EntityID,
-                    Position = onlinePlayer.Position,
-                    Metadata = onlinePlayer.Metadata,
-                    Layers = onlinePlayer.Abilities,
-                    Item = onlinePlayer.Inventory.GetHand()
-                };
-                player.Send(packet2);
-
-                var armor2 = new MobArmorEquipment
-                {
-                    EntityId = onlinePlayer.EntityID,
-                    Head = onlinePlayer.Inventory.Head,
-                    Chest = onlinePlayer.Inventory.Chest,
-                    Legs = onlinePlayer.Inventory.Legs,
-                    Feet = onlinePlayer.Inventory.Feets
-                };
-                player.Send(armor2);
+                    onlinePlayer.SendPlayerListEntry(player); // everyone already here, to the new player
+                }
             }
             Log.info($"{player.Username} spawned in World:'{LevelName}' ({Dimension}) X:{player.Position.X} Y:{player.Position.Y} Z:{player.Position.Z}");
         }
@@ -503,6 +454,19 @@ namespace DaemonMC.Level
                     UUID = player.UUID,
                 };
                 Send(packet1);
+
+                foreach (var other in OnlinePlayers.Values)
+                {
+                    lock (other.SentMovement)
+                    {
+                        other.SentMovement.Remove(player.EntityID);
+                    }
+                }
+                lock (player.SentMovement)
+                {
+                    player.SentMovement.Clear();
+                    player.SentMovementWorld = null;
+                }
 
                 Log.debug($"Despawned {player.Username} from World {player.CurrentWorld.LevelName}");
             }

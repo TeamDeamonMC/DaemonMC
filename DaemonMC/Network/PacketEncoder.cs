@@ -44,53 +44,15 @@ namespace DaemonMC.Network
             if (type == "bedrock")
             {
                 var session = RakSessionManager.getSession(clientEp);
+                var ep = clientEp;
+                ResetStream();
+                PacketEncoderPool.Return(this);
                 if (session == null) return;
 
                 int packetID = ToDataTypes.ReadVarInt(trimmedBuffer);
-                Log.packetOut(clientEp, (Info.Bedrock)packetID);
+                Log.packetOut(ep, (Info.Bedrock)packetID);
 
-                bool useCompression = session.initCompression;
-                byte[] bedrockId = useCompression ? new byte[] { (byte)DaemonMC.Compression } : new byte[] { };
-
-                byte[] lengthVarInt = ToDataTypes.WriteVarint(trimmedBuffer.Length);
-
-                byte[] toCompress = lengthVarInt.Concat(trimmedBuffer).ToArray();
-
-                if (useCompression)
-                {
-                    switch (DaemonMC.Compression)
-                    {
-                        case CompressionTypes.ZLib:
-                            toCompress = Compression.CompressZLib(toCompress);
-                            break;
-                        case CompressionTypes.Snappy:
-                            toCompress = Compression.CompressSnappy(toCompress);
-                            break;
-                    }
-                }
-
-                byte[] finalPacket = bedrockId.Concat(toCompress).ToArray();
-
-                ResetStream();
-
-                if (clientEp is NetherNetEndPoint netherNetEp)
-                {
-                    // NetherNet send batch directly (no 0xFE), DTLS replace bedrock encryption
-                    NetherNetTransport.Send(netherNetEp, finalPacket);
-                    PacketEncoderPool.Return(this);
-                    return;
-                }
-
-                if (session.encryptor != null && session.encryptor.validated)
-                {
-                    finalPacket = session.encryptor.Encrypt(finalPacket);
-                }
-
-                var packet = new GamePacket
-                {
-                    Payload = finalPacket
-                };
-                packet.EncodePacket(this);
+                PacketBatcher.Queue(ep, session, trimmedBuffer, immediate: packetID == (int)Info.Bedrock.Disconnect);
                 return;
             }
 

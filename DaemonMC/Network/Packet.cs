@@ -123,7 +123,7 @@ namespace DaemonMC.Network
             }
         }
 
-        internal byte[] Serialize(int protocolVersion)
+        public byte[] Serialize(int protocolVersion)
         {
             var encoder = new PacketEncoder(protocolVersion);
             encoder.PacketId(Id);

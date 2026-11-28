@@ -46,6 +46,53 @@ namespace DaemonMC
         public bool HaveBossBar { get; set; } = false;
         private int LastChunkX = 0;
         private int LastChunkZ = 0;
+        internal Dictionary<long, MovementSync.MoveState> SentMovement { get; } = new();
+        internal World? SentMovementWorld { get; set; }
+        internal bool MoveOnGround { get; set; }
+
+        private sealed record PlayerListCache(Skin Skin, string Username, string XUID, byte[] Bytes);
+        private readonly System.Collections.Concurrent.ConcurrentDictionary<int, PlayerListCache> playerListCache = new();
+
+        internal void SendPlayerListEntry(Player to)
+        {
+            var packet = new PlayerList
+            {
+                UUID = UUID,
+                EntityId = EntityID,
+                Username = Username,
+                XUID = XUID,
+                Skin = Skin
+            };
+            var encoder = PacketEncoderPool.Get(to);
+            int protocol = encoder.protocolVersion;
+            var skin = Skin;
+            if (!playerListCache.TryGetValue(protocol, out var cached) || cached.Skin != skin || cached.Username != Username || cached.XUID != XUID)
+            {
+                cached = new PlayerListCache(skin, Username, XUID, packet.Serialize(protocol));
+                playerListCache[protocol] = cached;
+            }
+            packet.EncodeSerialized(encoder, cached.Bytes);
+        }
+
+        public bool CanSee(Player other)
+        {
+            lock (SentMovement)
+            {
+                return SentMovementWorld == other.CurrentWorld && SentMovement.ContainsKey(other.EntityID);
+            }
+        }
+
+        public void SendToViewers(Packet packet, bool includeSelf = true)
+        {
+            var world = CurrentWorld;
+            if (world == null) return;
+            var serialized = new Dictionary<int, byte[]>(1);
+            foreach (var other in world.OnlinePlayers.Values.ToArray())
+            {
+                if (other == this ? !includeSelf : !other.CanSee(this)) continue;
+                World.SendSerialized(packet, other, serialized);
+            }
+        }
 
         public Player()
         {
@@ -125,7 +172,7 @@ namespace DaemonMC
 
             if (broadcast)
             {
-                CurrentWorld.Send(packet);
+                SendToViewers(packet);
             }
             else
             {
@@ -371,7 +418,7 @@ namespace DaemonMC
 
             if (broadcast)
             {
-                CurrentWorld.Send(packet);
+                SendToViewers(packet);
             }
             else
             {
@@ -841,32 +888,7 @@ namespace DaemonMC
 
                     PluginManager.PlayerMove(this, playerAuthInput);
 
-                    ushort header = 0;
-                    header |= 0x01;
-                    header |= 0x02;
-                    header |= 0x04;
-                    header |= 0x08;
-                    header |= 0x10;
-                    header |= 0x20;
-                    if (playerAuthInput.InputData.Contains(AuthInputData.VerticalCollision))
-                    {
-                        header |= 0x40;
-                    }
-
-                    foreach (Player player in CurrentWorld.OnlinePlayers.Values)
-                    {
-                        if (player == this) { continue; }
-                        PacketEncoder encoder = PacketEncoderPool.Get(player);
-                        var movePk = new MoveActorDelta
-                        {
-                            EntityId = EntityID,
-                            Header = header,
-                            Position = Position,
-                            Rotation = Rotation,
-                            YheadRotation = HeadRotation
-                        };
-                        movePk.EncodePacket(encoder);
-                    }
+                    MoveOnGround = playerAuthInput.InputData.Contains(AuthInputData.VerticalCollision);
 
                     int currentChunkX = (int)Math.Floor(Position.X / 16.0);
                     int currentChunkZ = (int)Math.Floor(Position.Z / 16.0);
@@ -925,7 +947,7 @@ namespace DaemonMC
             if (packet is EmoteList emoteList) //todo save these values
             {
                 Log.debug($"Received emote ids from {Username}");
-                CurrentWorld.Send(emoteList);
+                SendToViewers(emoteList);
             }
 
             if (packet is Interact interact)
@@ -956,12 +978,12 @@ namespace DaemonMC
             if (packet is Emote emote)
             {
                 Log.debug($"{Username} emoted id:{emote.EmoteID}");
-                CurrentWorld.Send(emote);
+                SendToViewers(emote);
             }
 
             if (packet is Animate animate)
             {
-                CurrentWorld.Send(animate);
+                SendToViewers(animate);
                 Log.debug($"{Username} animation action:{animate.Action}");
             }
 
@@ -997,7 +1019,7 @@ namespace DaemonMC
                         Item = expectedItem,
                         Slot = 0,
                     };
-                    CurrentWorld.Send(pk1, EntityID);
+                    SendToViewers(pk1, includeSelf: false);
                 }
                 else
                 {

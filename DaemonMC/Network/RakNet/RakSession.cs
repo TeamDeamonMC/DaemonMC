@@ -18,6 +18,8 @@ namespace DaemonMC.Network.RakNet
         public uint sequenceNumber { get; set; } = 0;
         public ushort compId { get; set; } = 0;
         public uint orderIndex { get; set; } = 0;
+        public uint reliableIndex { get; set; } = 0;
+        internal MemoryStream PendingBatch { get; } = new MemoryStream();
         public Dictionary<uint, byte[]> sentPackets { get; set; } = new Dictionary<uint, byte[]>();
         public int Nacks { get; set; } = 0;
         public bool MtuReducing { get; set; }

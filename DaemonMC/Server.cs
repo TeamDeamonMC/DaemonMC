@@ -22,11 +22,7 @@ namespace DaemonMC
         public static Queue<long> AvailableIds = new Queue<long>();
         public static int DatGrIn = 0;
         public static int DatGrOut = 0;
-        public static int NackIn = 0;
-        public static int NackOut = 0;
-        public static int AckIn = 0;
-        public static int AckOut = 0;
-        public static int Rsent = 0;
+        public static int TPS = 0;
         public static bool Crash = false;
         public static List<World> Levels = new List<World>();
         public static List<ResourcePack> Packs = new List<ResourcePack>();
@@ -71,6 +67,9 @@ namespace DaemonMC
 
             Thread titleMonitor = new Thread(titleUpdate);
             titleMonitor.Start();
+
+            Thread tickThread = new Thread(TickLoop) { IsBackground = true, Name = "Server Tick" };
+            tickThread.Start();
 
             RakSessionManager.Init();
 
@@ -122,6 +121,49 @@ namespace DaemonMC
             RakSessionManager.Close();
             Log.error("Server closed because of fatal error");
             ServerClose();
+        }
+
+        public const int TicksPerSecond = 20;
+        public static long CurrentTick { get; private set; }
+
+        private static void TickLoop()
+        {
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            var tickLength = TimeSpan.FromSeconds(1.0 / TicksPerSecond);
+            var nextTick = tickLength;
+            PacketBatcher.Enabled = true;
+
+            while (!Crash)
+            {
+                try
+                {
+                    lock (PacketLock)
+                    {
+                        MovementSync.Tick(OnlinePlayers.Values.ToArray());
+                    }
+                    PacketBatcher.FlushAll();
+                }
+                catch (Exception e)
+                {
+                    Log.error($"Server tick failed: {e}");
+                }
+                CurrentTick++;
+                TPS++;
+
+                var wait = nextTick - clock.Elapsed;
+                if (wait > TimeSpan.Zero)
+                {
+                    Thread.Sleep(wait);
+                    nextTick += tickLength;
+                }
+                else
+                {
+                    nextTick = clock.Elapsed + tickLength;
+                }
+            }
+
+            PacketBatcher.Enabled = false;
+            PacketBatcher.FlushAll();
         }
 
         public static void ServerClose()
@@ -236,14 +278,10 @@ namespace DaemonMC
         {
             while (true)
             {
-                Console.Title = $"DaeamonMC | Players: {OnlinePlayers.Count}/{DaemonMC.MaxOnline} | DatGr/sec in:{DatGrIn} out:{DatGrOut} resend:{Rsent} | NACK/sec in:{NackIn} out:{NackOut} | ACK/sec in:{AckIn} out:{AckOut}";
+                Console.Title = $"DaeamonMC | Players: {OnlinePlayers.Count}/{DaemonMC.MaxOnline} | DatGr/sec in:{DatGrIn} out:{DatGrOut} | TPS:{TPS}";
                 DatGrIn = 0;
                 DatGrOut = 0;
-                AckIn = 0;
-                AckOut = 0;
-                NackIn = 0;
-                NackOut = 0;
-                Rsent = 0;
+                TPS = 0;
                 Thread.Sleep(1000);
             }
         }

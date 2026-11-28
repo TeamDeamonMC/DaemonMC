@@ -176,7 +176,7 @@ namespace DaemonMC.Utils.Game
                     Legs = Legs,
                     Feet = Feets,
                 };
-                _player.CurrentWorld.Send(pk1, _player.EntityID);
+                _player.SendToViewers(pk1, includeSelf: false);
             }
             else if (containerId == ContainerId.Inventory)
             {

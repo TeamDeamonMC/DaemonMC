@@ -108,6 +108,7 @@ namespace DaemonMC
                     break;
                 case "/shutdown":
                     Server.ServerClose();
+                    Environment.Exit(0);
                     break;
                 case "/dev":
                     Log.line();
@@ -125,8 +126,11 @@ namespace DaemonMC
                     Command2();
                     break;
                 default:
-                    Log.error("Unknown command. Type /help to see available commands");
-                    Log.line();
+                    if (!Plugin.PluginManager.ConsoleCommand(cmd))
+                    {
+                        Log.error("Unknown command. Type /help to see available commands");
+                        Log.line();
+                    }
                     break;
             }
             Command();

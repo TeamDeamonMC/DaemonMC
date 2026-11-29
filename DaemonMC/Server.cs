@@ -24,7 +24,7 @@ namespace DaemonMC
         public static int DatGrOut = 0;
         public static int TPS = 0;
         public static bool Crash = false;
-        public static List<World> Levels = new List<World>();
+        public static volatile List<World> Levels = new List<World>();
         public static List<ResourcePack> Packs = new List<ResourcePack>();
         private static byte[] bufferAlloc = new byte[8192];
         internal static readonly object PacketLock = new object();
@@ -100,7 +100,7 @@ namespace DaemonMC
                         if (RakSessionManager.blackList.ContainsKey(client))
                         {
                             Log.warn($"Refused connection from blocked IP {client.Address}");
-                            return;
+                            continue;
                         }
 
                         RakSessionManager.createSession(client);
@@ -166,8 +166,14 @@ namespace DaemonMC
             PacketBatcher.FlushAll();
         }
 
+        private static int closing = 0;
+
         public static void ServerClose()
         {
+            if (Interlocked.Exchange(ref closing, 1) == 1)
+            {
+                return;
+            }
             foreach (Player player in OnlinePlayers.Values)
             {
                 player.Kick("Server closed");

@@ -47,6 +47,10 @@ namespace DaemonMC.Level
         private readonly object dimensionLock = new object();
         private static readonly byte[] DigestPrefix = "digp"u8.ToArray();
         private static readonly byte[] ActorPrefix = "actorprefix"u8.ToArray();
+        public World? Template { get; }
+        public bool IsInstance => Template != null;
+        public string SourceName => Template?.SourceName ?? LevelName;
+        public bool IsUnloaded { get; private set; }
 
         public World(string levelName)
         {
@@ -57,9 +61,31 @@ namespace DaemonMC.Level
             UnloadChunks();
         }
 
+        private World(string instanceName, World template)
+        {
+            template = template.Overworld;
+            Template = template;
+            LevelName = instanceName;
+            Overworld = this;
+            dimensions[Dimension.Overworld] = this;
+            LevelDisplayName = template.LevelDisplayName;
+            Version = template.Version;
+            RandomSeed = template.RandomSeed;
+            GameRules = new Dictionary<string, GameRule>(template.GameRules);
+            Db = template.Db;
+            Generator = template.Generator;
+            SpawnX = template.SpawnX;
+            SpawnY = template.SpawnY;
+            SpawnZ = template.SpawnZ;
+            UnloadChunks();
+        }
+
+        internal World CreateInstance(string instanceName) => new World(instanceName, this);
+
         private World(World overworld, Dimension dimension)
         {
             Overworld = overworld;
+            Template = overworld.Template;
             Dimension = dimension;
             LevelName = overworld.LevelName;
             LevelDisplayName = overworld.LevelDisplayName;
@@ -914,12 +940,13 @@ namespace DaemonMC.Level
 
         public void UnloadChunks()
         {
-            if (!DaemonMC.UnloadChunks)
+            if (!DaemonMC.UnloadChunks || IsUnloaded)
             {
                 return;
             }
             _ = Task.Run(async () =>
             {
+                if (IsUnloaded) return;
                 if (!SubChunks.IsEmpty || !Columns.IsEmpty)
                 {
                     //Area around each player that stays cached: view distance in every direction (chunk x/z and absolute sub chunk y).
@@ -965,7 +992,7 @@ namespace DaemonMC.Level
                     }
                 }
                 await Task.Delay(30000);
-                UnloadChunks();
+                if (!IsUnloaded) UnloadChunks();
             });
         }
 
@@ -1005,9 +1032,40 @@ namespace DaemonMC.Level
             }
         }
 
+        public void ResetChunks()
+        {
+            foreach (var world in LoadedDimensions)
+            {
+                lock (world.loadLock)
+                {
+                    world.SubChunks.Clear();
+                    world.Columns.Clear();
+                }
+                world.RefreshChunks();
+            }
+        }
+
+        internal void UnloadInstance()
+        {
+            foreach (var world in LoadedDimensions)
+            {
+                world.IsUnloaded = true;
+                foreach (var entity in world.Entities.Values.ToList())
+                {
+                    entity.Despawn();
+                }
+                lock (world.loadLock)
+                {
+                    world.SubChunks.Clear();
+                    world.Columns.Clear();
+                }
+            }
+            Log.info($"Unloaded world instance: {LevelName} (copy of {SourceName})");
+        }
+
         public void Unload()
         {
-            if (Db == null || Overworld != this) //Nether and End share the Overworld database
+            if (Db == null || Overworld != this || IsInstance) //Nether, End and instances share the template's database
             {
                 return;
             }

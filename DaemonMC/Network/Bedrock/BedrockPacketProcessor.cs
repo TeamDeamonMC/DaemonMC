@@ -226,6 +226,8 @@ namespace DaemonMC.Network.Bedrock
                         PacketCache.Send(player, actorProperties, $"SyncActorProperty:{i}");
                     }
 
+                    player.SendPlayStatus(3);
+
                     player.Spawned = true;
                 }
             }

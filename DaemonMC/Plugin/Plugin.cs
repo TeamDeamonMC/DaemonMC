@@ -16,6 +16,7 @@ public interface IPlugin {
     void OnPacketReceived(PacketEvent ev);
     void OnPacketSent(PacketEvent ev);
     void OnInventoryAction(InventoryActionEvent ev);
+    void OnConsoleCommand(ConsoleCommandEvent ev);
 }
 
 public interface HotReload {
@@ -38,6 +39,7 @@ public abstract class Plugin : IPlugin
     public virtual void OnPacketReceived(PacketEvent ev) { }
     public virtual void OnPacketSent(PacketEvent ev) { }
     public virtual void OnInventoryAction(InventoryActionEvent ev) { }
+    public virtual void OnConsoleCommand(ConsoleCommandEvent ev) { }
 }
 
 [AttributeUsage(AttributeTargets.Class)]

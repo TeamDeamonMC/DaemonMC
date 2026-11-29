@@ -448,6 +448,29 @@ namespace DaemonMC.Plugin
             }
         }
 
+        public static bool ConsoleCommand(string line)
+        {
+            var ev = new ConsoleCommandEvent(line);
+
+            foreach (var plugin in _plugins.ToArray())
+            {
+                try
+                {
+                    plugin.PluginInstance.OnConsoleCommand(ev);
+                }
+                catch (Exception ex)
+                {
+                    Log.error($"Plugin {plugin.Path} failed on console command '{line}': {ex.Message}");
+                }
+
+                if (ev.IsCancelled)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
         public static bool InventoryAction(Player player, Actions action, Item sourceItem, Item destinationItem)
         {
             var ev = new InventoryActionEvent(player, action, sourceItem, destinationItem);

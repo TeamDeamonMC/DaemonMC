@@ -103,7 +103,6 @@ namespace DaemonMC
         internal void spawn()
         {
             _player.SendStartGame();
-            SendPlayStatus(3);
             SendGameRules();
             UpdateAttributes();
             SendMetadata(true);

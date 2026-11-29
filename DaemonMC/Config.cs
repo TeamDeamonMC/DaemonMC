@@ -75,7 +75,7 @@ namespace DaemonMC
             ResourcePackManager.ForcePacks = config.ForcePacks;
             Cryptography.UseEncryption = config.Encryption;
             NetherNetTransport.Enabled = config.NetherNet;
-            RakSessionManager.Enabled = config.NetherNet;
+            RakSessionManager.Enabled = config.RakNet;
             NetherNetTransport.Port = (ushort)config.NetherNetPort;
         }
 

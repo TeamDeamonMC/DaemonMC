@@ -46,13 +46,17 @@ namespace DaemonMC.Network
                 var session = RakSessionManager.getSession(clientEp);
                 var ep = clientEp;
                 ResetStream();
-                PacketEncoderPool.Return(this);
-                if (session == null) return;
+                if (session == null)
+                {
+                    PacketEncoderPool.Return(this);
+                    return;
+                }
 
                 int packetID = ToDataTypes.ReadVarInt(trimmedBuffer);
                 Log.packetOut(ep, (Info.Bedrock)packetID);
 
                 PacketBatcher.Queue(ep, session, trimmedBuffer, immediate: packetID == (int)Info.Bedrock.Disconnect);
+                PacketEncoderPool.Return(this);
                 return;
             }
 

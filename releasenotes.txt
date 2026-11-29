@@ -5,5 +5,5 @@ Bugfix and performance improvement release.
 
 **Fixed** - Bug that caused some custom skins created using `Skin` class to show wrong skin.
 
-Download DaemonMC.zip to get started.
-Download DaemonMC.dll for updating.
+Download `DaemonMC.exe` to get started or update the server on **Windows**.
+Download `DaemonMC` to get started or update the server on **Linux**.

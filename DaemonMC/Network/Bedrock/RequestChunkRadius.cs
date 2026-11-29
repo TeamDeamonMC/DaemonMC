@@ -9,13 +9,13 @@
 
         protected override void Decode(PacketDecoder decoder)
         {
-            Radius = decoder.ReadVarInt();
+            Radius = decoder.ReadSignedVarInt();
             MaxRadius = decoder.ReadByte();
         }
 
         protected override void Encode(PacketEncoder encoder)
         {
-            encoder.WriteVarInt(Radius);
+            encoder.WriteSignedVarInt(Radius);
             encoder.WriteByte(MaxRadius);
         }
     }

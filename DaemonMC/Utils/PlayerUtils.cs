@@ -74,7 +74,7 @@ namespace DaemonMC.Utils
             };
             p.Send(packet2);
 
-            int radius = p.drawDistance / 2;
+            int radius = p.drawDistance;
 
             int currentChunkX = (int)Math.Floor(p.Position.X / 16.0);
             int currentChunkZ = (int)Math.Floor(p.Position.Z / 16.0);

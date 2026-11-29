@@ -956,7 +956,7 @@ namespace DaemonMC.Level
                         int chunkX = (int)Math.Floor(player.Position.X / 16.0);
                         int subChunkY = (int)Math.Floor(player.Position.Y / 16.0);
                         int chunkZ = (int)Math.Floor(player.Position.Z / 16.0);
-                        int distance = player.drawDistance / 2;
+                        int distance = player.drawDistance;
 
                         activeAreas.Add((chunkX - distance, chunkX + distance, subChunkY - distance, subChunkY + distance, chunkZ - distance, chunkZ + distance));
                     }

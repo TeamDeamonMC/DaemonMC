@@ -31,7 +31,7 @@ private const ushort FullUpdate = 0x01 | 0x02 | 0x04 | 0x08 | 0x10 | 0x20;
             }
         }
 
-        internal static float ViewRange(Player viewer) => (Math.Max(viewer.drawDistance, 2) / 2 + 1) * 16f;
+        internal static float ViewRange(Player viewer) => (Math.Max(viewer.drawDistance, 1) + 1) * 16f;
 
         private static void SyncViewer(Player viewer, World world, Player[] players)
         {

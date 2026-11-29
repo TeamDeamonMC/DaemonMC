@@ -1,9 +1,6 @@
-Bugfix and performance improvement release.
+Bugfix release.
 
-**Added** - Packet caching. Player joining now uses much less CPU resources.
-**Added** - Other optimisation features like packet batch, improved tick system and MovementSync that handle this optimised player movement system.
-
-**Fixed** - Bug that caused some custom skins created using `Skin` class to show wrong skin.
+**Fixed** - Bug that made client to get less chunks than client requested.
 
 Download `DaemonMC.exe` to get started or update the server on **Windows**.
 Download `DaemonMC` to get started or update the server on **Linux**.

@@ -53,8 +53,9 @@ namespace DaemonMC.Network.Bedrock
                 encoder.WriteBool(true); // scale
                 encoder.WriteByte(Scale);
 
+                var paired = Decorations.Select((_, i) => i < TrackedObjects.Count ? TrackedObjects[i] : MapTrackedObject.None()).ToList();
                 encoder.WriteBool(hasDecorations);
-                if (hasDecorations) encoder.WriteTrackedObjects(TrackedObjects, true);
+                if (hasDecorations) encoder.WriteTrackedObjects(paired, true);
                 encoder.WriteBool(hasDecorations);
                 if (hasDecorations) encoder.WriteDecorations(Decorations, true);
 

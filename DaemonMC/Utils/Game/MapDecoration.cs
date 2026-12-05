@@ -63,5 +63,6 @@ namespace DaemonMC.Utils.Game
 
         public static MapTrackedObject ForEntity(long entityId) => new() { Type = MapTrackedObjectType.Entity, EntityId = entityId };
         public static MapTrackedObject ForBlock(Vector3 position) => new() { Type = MapTrackedObjectType.Block, BlockPosition = position };
+        public static MapTrackedObject None() => new() { Type = MapTrackedObjectType.Other };
     }
 }

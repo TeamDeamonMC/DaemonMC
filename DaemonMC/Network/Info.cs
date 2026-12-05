@@ -60,6 +60,8 @@
             ChangeDimension = 61,
             SetPlayerGameType = 62,
             PlayerList = 63,
+            ClientboundMapItemData = 67,
+            MapInfoRequest = 68,
             RequestChunkRadius = 69,
             ChunkRadiusUpdated = 70,
             GameRulesChanged = 72,

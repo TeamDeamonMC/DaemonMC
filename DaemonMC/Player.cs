@@ -14,6 +14,9 @@ using DaemonMC.Utils;
 using DaemonMC.Utils.Game;
 using DaemonMC.Utils.Text;
 using Newtonsoft.Json;
+using SixLabors.ImageSharp;
+using SixLabors.ImageSharp.PixelFormats;
+using SixLabors.ImageSharp.Processing;
 
 namespace DaemonMC
 {
@@ -633,6 +636,81 @@ namespace DaemonMC
             Send(packet);
         }
 
+        public void SetMapData(long mapId, Image<Rgba32> image)
+        {
+            var pixels = new uint[MapSize * MapSize];
+            if (image.Width == MapSize && image.Height == MapSize)
+            {
+                CopyPixels(image, pixels);
+            }
+            else
+            {
+                using var resized = image.Clone(ctx => ctx.Resize(MapSize, MapSize));
+                CopyPixels(resized, pixels);
+            }
+
+            var state = _maps.AddOrUpdate(mapId, _ => new MapState(pixels, new(), new()), (_, old) => old with { Pixels = pixels });
+            SendMap(mapId, state, texture: true, decorations: state.Decorations.Count > 0);
+        }
+
+        public void SetMapDecorations(long mapId, IEnumerable<MapDecoration> decorations, IEnumerable<MapTrackedObject>? trackedObjects = null)
+        {
+            var list = decorations.ToList();
+            var tracked = trackedObjects?.ToList() ?? new List<MapTrackedObject>();
+            var state = _maps.AddOrUpdate(mapId, _ => new MapState(null, list, tracked), (_, old) => old with { Decorations = list, TrackedObjects = tracked });
+            SendMap(mapId, state, texture: false, decorations: true);
+        }
+
+        public void ClearMapDecorations(long mapId) => SetMapDecorations(mapId, Array.Empty<MapDecoration>());
+
+        public void RemoveMapData(long mapId)
+        {
+            _maps.TryRemove(mapId, out _);
+        }
+
+        private const int MapSize = 128;
+        private record MapState(uint[]? Pixels, List<MapDecoration> Decorations, List<MapTrackedObject> TrackedObjects);
+        private readonly System.Collections.Concurrent.ConcurrentDictionary<long, MapState> _maps = new();
+
+        private static void CopyPixels(Image<Rgba32> image, uint[] pixels)
+        {
+            image.ProcessPixelRows(rows =>
+            {
+                for (int y = 0; y < MapSize; y++)
+                {
+                    var row = rows.GetRowSpan(y);
+                    for (int x = 0; x < MapSize; x++)
+                    {
+                        pixels[y * MapSize + x] = row[x].PackedValue;
+                    }
+                }
+            });
+        }
+
+        private void SendMapData(long mapId)
+        {
+            if (_maps.TryGetValue(mapId, out var state))
+            {
+                SendMap(mapId, state, texture: true, decorations: true);
+            }
+        }
+
+        private void SendMap(long mapId, MapState state, bool texture, bool decorations)
+        {
+            bool withTexture = texture && state.Pixels != null;
+            Send(new ClientboundMapItemData
+            {
+                MapId = mapId,
+                CreationMapIds = withTexture || state.Pixels == null ? new[] { mapId } : Array.Empty<long>(),
+                UpdateDecorations = decorations,
+                Decorations = decorations ? state.Decorations : new(),
+                TrackedObjects = decorations ? state.TrackedObjects : new(),
+                Width = MapSize,
+                Height = MapSize,
+                Pixels = withTexture ? state.Pixels! : Array.Empty<uint>()
+            });
+        }
+
         public void ShowBossBar(string title, float split, float percent = 0)
         {
             if (HaveBossBar)
@@ -1024,6 +1102,11 @@ namespace DaemonMC
                 {
                     Kick("Inventory error");
                 }
+            }
+
+            if (packet is MapInfoRequest mapInfoRequest)
+            {
+                SendMapData(mapInfoRequest.MapId);
             }
 
             if (packet is ModalFormResponse formResponse)

@@ -1059,6 +1059,63 @@ namespace DaemonMC.Network
             }
         }
 
+        public void WriteTrackedObjects(List<MapTrackedObject> TrackedObjects, bool newFormat)
+        {
+            WriteVarInt((uint)TrackedObjects.Count);
+            foreach (var tracked in TrackedObjects)
+            {
+                WriteInt((int)tracked.Type);
+                bool isEntity = tracked.Type == MapTrackedObjectType.Entity;
+                bool isBlock = tracked.Type == MapTrackedObjectType.Block;
+
+                if (newFormat)
+                {
+                    WriteBool(isEntity);
+                    if (isEntity) WriteSignedVarLong(tracked.EntityId);
+                    WriteBool(isBlock);
+                    if (isBlock) WriteBlockNetPos(tracked.BlockPosition);
+                }
+                else if (isEntity)
+                {
+                    WriteSignedVarLong(tracked.EntityId);
+                }
+                else
+                {
+                    WriteBlockNetPos(tracked.BlockPosition);
+                }
+            }
+        }
+
+        public void WriteDecorations(List<MapDecoration> Decorations, bool newFormat)
+        {
+            WriteVarInt((uint)Decorations.Count);
+            foreach (var decoration in Decorations)
+            {
+                WriteByte((byte)decoration.Icon);
+                WriteByte((byte)(decoration.Rotation & 15));
+                WriteByte(unchecked((byte)decoration.X));
+                WriteByte(unchecked((byte)decoration.Y));
+                WriteString(decoration.Label ?? "");
+                if (newFormat)
+                {
+                    WriteInt(unchecked((int)ToDataTypes.ToArgb(decoration.PackedColor)));
+                }
+                else
+                {
+                    WriteVarInt(decoration.PackedColor);
+                }
+            }
+        }
+
+        public void WriteCreationIds(long[] CreationMapIds)
+        {
+            WriteVarInt((uint)CreationMapIds.Length);
+            foreach (var id in CreationMapIds)
+            {
+                WriteSignedVarLong(id);
+            }
+        }
+
         public void WriteOptional(Action writeFunction = null)
         {
             WriteBool(writeFunction != null);

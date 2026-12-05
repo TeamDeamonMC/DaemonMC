@@ -90,5 +90,6 @@ namespace DaemonMC
             return file.RootTag;
         }
 
+        public static uint ToArgb(uint abgr) => (abgr & 0xFF00FF00) | ((abgr & 0xFF) << 16) | ((abgr >> 16) & 0xFF);
     }
 }

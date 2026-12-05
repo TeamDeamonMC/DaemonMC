@@ -1,0 +1,36 @@
+﻿namespace DaemonMC.Network.Enumerations
+{
+    public enum MapIcon : byte
+    {
+        MarkerWhite,
+        MarkerGreen,
+        MarkerRed,
+        MarkerBlue,
+        XWhite,
+        TriangleRed,
+        SquareWhite,
+        MarkerSign,
+        MarkerPink,
+        MarkerOrange,
+        MarkerYellow,
+        MarkerTeal,
+        TriangleGreen,
+        SmallSquareWhite,
+        Mansion,
+        Monument,
+        NoDraw,
+        VillageDesert,
+        VillagePlains,
+        VillageSavanna,
+        VillageSnowy,
+        VillageTaiga,
+        JungleTemple,
+        WitchHut,
+        TrialChambers,
+        AbandonedCamp,
+        BuriedAncientCity,
+        BuriedMineshaft,
+        DesertPyramid,
+        WarmOceanRuins,
+    }
+}

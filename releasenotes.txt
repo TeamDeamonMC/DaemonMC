@@ -1,10 +1,8 @@
-Map update. New map API methods to use and customise them.
+26.70 preview update.
 
-**Plugin API changes:**
-* **Added:** - [Player.SetMapData(long, Image)](https://github.com/TeamDeamonMC/DaemonMC/wiki/API-%E2%80%90-Player#setmapdatalong-image) -  To set map data using `Image<Rgba32>`
-* **Added:** - [Player.SetMapDecorations(long, IEnumerable decorations, IEnumerable (optional))](https://github.com/TeamDeamonMC/DaemonMC/wiki/API-%E2%80%90-Player#setmapdecorationslong-ienumerable-decorations-ienumerable-optional) - To set map decorations
-* **Added:** - [Player.ClearMapDecorations(long)](https://github.com/TeamDeamonMC/DaemonMC/wiki/API-%E2%80%90-Player#clearmapdecorationslong) - To remove map decorations and icons
-* **Added:** - [Player.RemoveMapData(long)](https://github.com/TeamDeamonMC/DaemonMC/wiki/API-%E2%80%90-Player#removemapdatalong) - To clear map data
+**Added** - Latest 26.70 preview protocol support. LevelDB and core version is still 26.60 but connections using 26.70 are supported now.
+
+**Fixed** - CommandActions and ClientMovementPredictionSync packet warning.
 
 Download `DaemonMC.exe` to get started or update the server on **Windows**.
 Download `DaemonMC` to get started or update the server on **Linux**.

@@ -993,23 +993,24 @@ namespace DaemonMC.Network
             return result;
         }
 
-        public List<TEnum> Read<TEnum>() where TEnum : Enum
+        public List<TEnum> ReadBitset<TEnum>() where TEnum : Enum
         {
             List<TEnum> result = new();
 
-            bool hasFlags = ReadBool();
-            if (!hasFlags)
+            for (int bit = 0; ; bit += 7)
             {
-                return result;
-            }
-
-            int count = ReadVarInt();
-
-            for (int i = 0; i < count; i++)
-            {
-                int flag = ReadSignedVarInt();
-
-                result.Add((TEnum)Enum.ToObject(typeof(TEnum), flag));
+                byte b = ReadByte();
+                for (int i = 0; i < 7; i++)
+                {
+                    if ((b & (1 << i)) != 0)
+                    {
+                        result.Add((TEnum)Enum.ToObject(typeof(TEnum), bit + i));
+                    }
+                }
+                if ((b & 0x80) == 0)
+                {
+                    break;
+                }
             }
 
             return result;

@@ -17,12 +17,12 @@ namespace DaemonMC.Network.Bedrock
 
         protected override void Decode(PacketDecoder decoder)
         {
-            ActorData = decoder.Read<ActorFlags>();
+            ActorData = decoder.ReadBitset<ActorFlags>();
             Scale = decoder.ReadFloat();
             Width = decoder.ReadFloat();
             Heigth = decoder.ReadFloat();
             Attributes = decoder.ReadAttributes();
-            EntityId = decoder.ReadVarLong();
+            EntityId = decoder.ReadSignedVarLong();
             Flying = decoder.ReadBool();
         }
 

@@ -113,7 +113,7 @@ namespace DaemonMC.Level
 
         public byte[] NetworkSerialize(int absoluteY, int? protocol = null, IEnumerable<NbtCompound>? blockEntities = null)
         {
-            int version = protocol ?? Info.ProtocolVersion.Last();
+            int version = protocol ?? World.LevelDbProtocol;
             byte[] blockData = networkCache.Payloads.GetOrAdd((version, absoluteY), key => SerializeBlocks(key.AbsoluteY, key.Protocol));
 
             List<byte[]>? entityData = null;

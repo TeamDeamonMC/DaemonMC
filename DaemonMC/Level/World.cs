@@ -21,6 +21,7 @@ namespace DaemonMC.Level
     public class World
     {
         internal static string[] LevelDbVersion { get; } = ["1.26.60"];
+        internal static int LevelDbProtocol { get; } = Info.v1_26_60;
         // Loaded chunk columns (block entities, height maps, biomes). no block data.
         public ConcurrentDictionary<(int x, int z), ChunkColumn> Columns { get; } = new ConcurrentDictionary<(int x, int z), ChunkColumn>();
         //Cached sub chunks
@@ -33,7 +34,7 @@ namespace DaemonMC.Level
         public Dictionary<string, GameRule> GameRules { get; set; } = new Dictionary<string, GameRule>();
         public Database Db { get; set; }
         public string LevelDisplayName { get; set; } = "";
-        public int Version { get; set; } = Info.ProtocolVersion.Last();
+        public int Version { get; set; } = LevelDbProtocol;
         public int SpawnX { get; set; } = 0;
         public int SpawnY { get; set; } = 384;
         public int SpawnZ { get; set; } = 0;

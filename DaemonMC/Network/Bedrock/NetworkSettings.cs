@@ -9,6 +9,7 @@
         public bool ClientThrottleEnabled { get; set; } = false;
         public byte ClientThrottleThreshold { get; set; } = 0;
         public float ClientThrottleScalar { get; set; } = 0;
+        public byte SctpRecoveryProfile { get; set; } = 0;
 
         protected override void Decode(PacketDecoder decoder)
         {
@@ -17,6 +18,10 @@
             ClientThrottleEnabled = decoder.ReadBool();
             ClientThrottleThreshold = decoder.ReadByte();
             ClientThrottleScalar = decoder.ReadFloat();
+            if (decoder.protocolVersion >= Info.v1_26_70)
+            {
+                SctpRecoveryProfile = decoder.ReadByte();
+            }
         }
 
         protected override void Encode(PacketEncoder encoder)
@@ -26,6 +31,10 @@
             encoder.WriteBool(ClientThrottleEnabled);
             encoder.WriteByte(ClientThrottleThreshold);
             encoder.WriteFloat(ClientThrottleScalar);
+            if (encoder.protocolVersion >= Info.v1_26_70)
+            {
+                encoder.WriteByte(SctpRecoveryProfile);
+            }
         }
     }
 }

@@ -64,7 +64,7 @@ namespace DaemonMC.Level.Format
             return DowngradeFrom(latestState, FirstSchemaToUndo(protocol));
         }
 
-        public static int LatestProtocol => Info.ProtocolVersion.Last();
+        public static int LatestProtocol => World.LevelDbProtocol;
 
         public static bool NeedsUpgrade(int protocol)
         {

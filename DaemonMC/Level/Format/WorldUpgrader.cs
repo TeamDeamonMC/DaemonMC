@@ -57,7 +57,7 @@ namespace DaemonMC.Level.Format
             string tempArchive = mcworldPath + ".upgrading";
             bool backupCreated = false;
 
-            Log.warn($"World {mcworldPath} was saved with an older Minecraft version ({worldVersion}). Upgrading to {Info.Version}...");
+            Log.warn($"World {mcworldPath} was saved with an older Minecraft version ({worldVersion}). Upgrading to {World.LevelDbVersion.Last()}...");
             if (worldProtocol < StateConverter.OldestCoveredProtocol)
             {
                 Log.warn($"Unsupported world version (protocol {StateConverter.OldestCoveredProtocol}). Blocks changed before that version won't be converted.");
@@ -85,7 +85,7 @@ namespace DaemonMC.Level.Format
                 ZipFile.CreateFromDirectory(stagingDir, tempArchive);
                 File.Move(tempArchive, mcworldPath, overwrite: true);
 
-                Log.info($"World {mcworldPath} upgraded to {Info.Version}. Converted {upgraded} of {total} sub chunks.");
+                Log.info($"World {mcworldPath} upgraded to {World.LevelDbVersion.Last()}. Converted {upgraded} of {total} sub chunks.");
                 if (skipped > 0)
                 {
                     Log.warn($"{skipped} sub chunks use an unsupported storage format and were left unchanged.");
@@ -342,7 +342,7 @@ namespace DaemonMC.Level.Format
             var root = (NbtCompound)nbt.RootTag;
 
             int[] version = WorldCreator.ToVersionArray(World.LevelDbVersion.Last());
-            Replace(root, new NbtInt("NetworkVersion", Info.ProtocolVersion.Last()));
+            Replace(root, new NbtInt("NetworkVersion", World.LevelDbProtocol));
             Replace(root, new NbtList("lastOpenedWithVersion", version.Select(v => new NbtInt(v)), NbtTagType.Int));
             Replace(root, new NbtList("MinimumCompatibleClientVersion", version.Select(v => new NbtInt(v)), NbtTagType.Int));
 

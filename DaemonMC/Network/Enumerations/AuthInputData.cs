@@ -67,6 +67,7 @@
         SneakReleasedRaw,
         SneakPressedRaw,
         SneakCurrentRaw,
+        SwapOffhand,
         INPUT_NUM
     }
 }

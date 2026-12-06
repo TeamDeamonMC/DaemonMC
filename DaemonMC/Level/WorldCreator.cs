@@ -48,7 +48,7 @@ namespace DaemonMC.Level
             var root = new NbtCompound("")
             {
                 new NbtInt("StorageVersion", StorageVersion),
-                new NbtInt("NetworkVersion", Info.ProtocolVersion.Last()),
+                new NbtInt("NetworkVersion", World.LevelDbProtocol),
                 new NbtString("LevelName", levelName),
                 new NbtLong("RandomSeed", Random.Shared.NextInt64()),
                 new NbtInt("Generator", FlatGenerator),
@@ -60,7 +60,7 @@ namespace DaemonMC.Level
                 new NbtInt("SpawnZ", 0),
                 new NbtLong("Time", 0),
                 new NbtLong("LastPlayed", DateTimeOffset.UtcNow.ToUnixTimeSeconds()),
-                new NbtString("InventoryVersion", Info.Version),
+                new NbtString("InventoryVersion", World.LevelDbVersion.Last()),
                 new NbtList("MinimumCompatibleClientVersion", version.Select(v => new NbtInt(v)), NbtTagType.Int),
                 new NbtList("lastOpenedWithVersion", version.Select(v => new NbtInt(v)), NbtTagType.Int),
                 new NbtByte("showcoordinates", 1),

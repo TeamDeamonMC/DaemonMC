@@ -41,6 +41,7 @@
         StopFlying,
         ClientAckServerData,
         StartUsingItem,
+        SwapOffhand,
         Count
     }
 }

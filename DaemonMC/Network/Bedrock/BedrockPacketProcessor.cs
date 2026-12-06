@@ -19,6 +19,7 @@ namespace DaemonMC.Network.Bedrock
             if (packet is RequestNetworkSettings requestNetworkSettings)
             {
                 PacketEncoder encoder = PacketEncoderPool.Get(clientEp);
+                encoder.protocolVersion = requestNetworkSettings.ProtocolVersion;
                 var pk = new NetworkSettings
                 {
                     CompressionThreshold = (ushort)(DaemonMC.Compression == CompressionTypes.None ? 0 : 1), //looks like since 1.21.110 if CompressionThreshold > 0 client will use compression even if CompressionAlgorithm is set to 255 (none). What?
@@ -125,17 +126,23 @@ namespace DaemonMC.Network.Bedrock
                 {
                     foreach (var pack in resourcePackClientResponse.Packs)
                     {
-                        ResourcePack resourcePack = Server.Packs.FirstOrDefault(p => p.ContentId == pack.Substring(0, 36));
+                        ResourcePack? resourcePack = ResourcePackManager.GetPack(pack);
+                        if (resourcePack == null)
+                        {
+                            Log.warn($"Client requested unknown resource pack '{pack}'");
+                            continue;
+                        }
 
                         PacketEncoder encoder = PacketEncoderPool.Get(clientEp);
                         var pk = new ResourcePackDataInfo
                         {
-                            PackName = resourcePack.ContentId,
+                            PackName = resourcePack.ResourceName,
                             ChunkSize = ResourcePackManager.ChunkSize,
                             ChunkCount = (int)Math.Ceiling((double)resourcePack.PackContent.Length / ResourcePackManager.ChunkSize),
                             PackSize = resourcePack.PackContent.Length,
                             Hash = SHA256.Create().ComputeHash(resourcePack.PackContent),
-                            IsPremium = false,
+                            IsPremium = resourcePack.IsPremium,
+
                             PackType = 6
                         };
                         pk.EncodePacket(encoder);
@@ -234,7 +241,11 @@ namespace DaemonMC.Network.Bedrock
 
             if (packet is ResourcePackChunkRequest resourcePackChunkRequest)
             {
-                ResourcePack resourcePack = Server.Packs.FirstOrDefault(p => p.ContentId == resourcePackChunkRequest.PackName);
+                if (ResourcePackManager.GetPack(resourcePackChunkRequest.PackName) == null)
+                {
+                    Log.warn($"Client requested chunk of unknown resource pack '{resourcePackChunkRequest.PackName}'");
+                    return;
+                }
 
                 PacketEncoder encoder = PacketEncoderPool.Get(clientEp);
                 var pk = new ResourcePackChunkData

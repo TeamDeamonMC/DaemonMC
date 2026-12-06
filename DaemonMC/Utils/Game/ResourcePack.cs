@@ -15,7 +15,10 @@ namespace DaemonMC
         public bool HasScripts { get; set; } = false;
         public bool IsAddon { get; set; } = false;
         public bool RayTracking { get; set; } = false;
+        public bool IsPremium { get; set; } = false;
         public string CdnUrl { get; set; } = "";
+        public string ResourceName => $"{UUID}_{PackIdVersion}";
+
         public ResourcePack()
         {
 
@@ -23,21 +26,13 @@ namespace DaemonMC
 
         public ResourcePack(string PackPath) : this()
         {
-            var pack = ZipFile.OpenRead(PackPath);
+            using var pack = ZipFile.OpenRead(PackPath);
 
             string keyFile = Path.Combine("Resource Packs", $"{Path.GetFileNameWithoutExtension(PackPath)}.key");
 
-            string manifest = "";
+            ZipArchiveEntry? manifest = pack.GetEntry("manifest.json");
 
-            for (byte i = 0; i < pack.Entries.Count; i++)
-            {
-                if (pack.Entries[i].ToString() == "manifest.json")
-                {
-                    manifest = pack.Entries[i].ToString();
-                }
-            }
-
-            if (manifest == "")
+            if (manifest == null)
             {
                 Log.error($"Couldn't load resource pack: Resource Packs\\{Path.GetFileNameWithoutExtension(PackPath)}.mcpack. No manifest.json found)");
             }
@@ -45,7 +40,7 @@ namespace DaemonMC
             {
                 PackContent = File.ReadAllBytes(PackPath);
 
-                using (var stream = pack.GetEntry(manifest).Open())
+                using (var stream = manifest.Open())
                 using (var reader = new StreamReader(stream))
                 {
                     resourceManifest? content = JsonConvert.DeserializeObject<resourceManifest>(reader.ReadToEnd());

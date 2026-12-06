@@ -26,9 +26,18 @@ namespace DaemonMC
             }
         }
 
-        public static byte[] GetData(string contentId, int chunkIndex)
+        public static ResourcePack? GetPack(string packName)
         {
-            ResourcePack resourcePack = Server.Packs.FirstOrDefault(p => p.ContentId == contentId);
+            if (packName.Length < 36 || !Guid.TryParse(packName.AsSpan(0, 36), out var uuid))
+            {
+                return null;
+            }
+            return Server.Packs.FirstOrDefault(p => p.UUID == uuid);
+        }
+
+        public static byte[] GetData(string packName, int chunkIndex)
+        {
+            ResourcePack resourcePack = GetPack(packName)!;
 
             int start = chunkIndex * ChunkSize;
             int length = Math.Min(ChunkSize, resourcePack.PackContent.Length - start);

@@ -22,6 +22,10 @@
             {
                 encoder.WriteOptional(); //gatherings configuration
             }
+            if (encoder.protocolVersion >= Info.v1_26_70)
+            {
+                encoder.WriteOptional(); //server transfer UI settings
+            }
         }
     }
 }

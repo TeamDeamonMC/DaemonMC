@@ -119,15 +119,19 @@
                         encoder.WriteString("translate");
                         encoder.WriteString("popup");
                         encoder.WriteString("jukeboxPopup");
+                        encoder.WriteByte(MessageType);
                     }
                     else
                     {
                         encoder.WriteVarInt(MessageType);
                     }
-                    encoder.WriteByte(MessageType);
                 }
                 encoder.WriteString(Message);
                 encoder.WriteVarInt(0);
+                if (encoder.protocolVersion >= Info.v1_26_70)
+                {
+                    encoder.WriteBool(false); //queue
+                }
             }
             encoder.WriteString(XUID);
             encoder.WriteString(PlatformId);

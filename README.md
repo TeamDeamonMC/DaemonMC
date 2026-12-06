@@ -28,7 +28,8 @@ Download latest `DaemonMC.exe` from [Releases](https://github.com/TeamDeamonMC/D
 
 **Linux:**
 Download latest `DaemonMC` from [Releases](https://github.com/TeamDeamonMC/DaemonMC/releases) and run (./DaemonMC)
-> [!NOTE] If you are getting permission errors you may need to first run this line: `chmod +x DaemonMC`
+> [!NOTE]
+If you are getting permission errors you may need to first run this line: `chmod +x DaemonMC`
 
 This action will create: 
 - Plugins (for plugin .dll files)

@@ -5,7 +5,7 @@ namespace DaemonMC.Items.VanillaItems
         public ChemistryTable()
         {
             Name = "minecraft:chemistry_table";
-            Id = 839;
+            Id = 840;
             Version = 2;
             ComponentBased = false;
             ComponentData = "";

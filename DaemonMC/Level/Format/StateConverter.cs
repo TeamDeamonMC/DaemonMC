@@ -41,6 +41,10 @@ namespace DaemonMC.Level.Format
                     "minecraft:connection_east", "minecraft:connection_north", "minecraft:connection_south",
                     "minecraft:connection_up", "minecraft:connection_west")
                 .AddState("minecraft:redstone_wire", "redstone_east", "redstone_north", "redstone_south", "redstone_west"),
+
+            new Schema(Info.v1_26_70) // 1.26.60 -> 1.26.70
+                .AddState(n => n == "minecraft:powered_repeater" || n == "minecraft:unpowered_repeater", "locked")
+                .AddState("minecraft:scaffolding", "bottom"),
         ];
 
         private static readonly ConcurrentDictionary<long, int> HashCache = new();

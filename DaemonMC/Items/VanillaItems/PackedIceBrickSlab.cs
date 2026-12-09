@@ -1,11 +1,11 @@
 namespace DaemonMC.Items.VanillaItems
 {
-    public class DiscPress : Item
+    public class PackedIceBrickSlab : Item
     {
-        public DiscPress()
+        public PackedIceBrickSlab()
         {
-            Name = "minecraft:disc_press";
-            Id = -1251;
+            Name = "minecraft:packed_ice_brick_slab";
+            Id = -1256;
             Version = 2;
             ComponentBased = false;
             ComponentData = "";

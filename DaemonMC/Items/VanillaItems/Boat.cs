@@ -5,7 +5,7 @@ namespace DaemonMC.Items.VanillaItems
         public Boat()
         {
             Name = "minecraft:boat";
-            Id = 846;
+            Id = 847;
             Version = 2;
             ComponentBased = false;
             ComponentData = "";

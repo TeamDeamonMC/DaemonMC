@@ -5,7 +5,7 @@ namespace DaemonMC.Items.VanillaItems
         public EndCrystal()
         {
             Name = "minecraft:end_crystal";
-            Id = 852;
+            Id = 853;
             Version = 2;
             ComponentBased = false;
             ComponentData = "";

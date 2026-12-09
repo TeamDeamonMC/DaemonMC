@@ -5,7 +5,7 @@ namespace DaemonMC.Items.VanillaItems
         public HardStainedGlass()
         {
             Name = "minecraft:hard_stained_glass";
-            Id = 841;
+            Id = 842;
             Version = 2;
             ComponentBased = false;
             ComponentData = "";

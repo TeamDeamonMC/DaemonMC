@@ -584,10 +584,6 @@ namespace DaemonMC.Network
                 WriteBool(pack.HasScripts);
                 WriteBool(pack.IsAddon);
                 WriteBool(pack.RayTracking);
-                if (protocolVersion >= Info.v1_26_70)
-                {
-                    WriteBool(pack.IsPremium);
-                }
                 WriteString(pack.CdnUrl);
             }
         }

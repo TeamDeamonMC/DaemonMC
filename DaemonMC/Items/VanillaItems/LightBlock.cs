@@ -5,7 +5,7 @@ namespace DaemonMC.Items.VanillaItems
         public LightBlock()
         {
             Name = "minecraft:light_block";
-            Id = 845;
+            Id = 846;
             Version = 2;
             ComponentBased = false;
             ComponentData = "";

@@ -5,7 +5,7 @@ namespace DaemonMC.Items.VanillaItems
         public ColoredTorchBp()
         {
             Name = "minecraft:colored_torch_bp";
-            Id = 844;
+            Id = 845;
             Version = 2;
             ComponentBased = false;
             ComponentData = "";

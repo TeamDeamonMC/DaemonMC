@@ -20,8 +20,8 @@ namespace DaemonMC.Level
 {
     public class World
     {
-        internal static string[] LevelDbVersion { get; } = ["1.26.60"];
-        internal static int LevelDbProtocol { get; } = Info.v1_26_60;
+        internal static string[] LevelDbVersion { get; } = ["1.26.70"];
+        internal static int LevelDbProtocol { get; } = Info.v1_26_70;
         // Loaded chunk columns (block entities, height maps, biomes). no block data.
         public ConcurrentDictionary<(int x, int z), ChunkColumn> Columns { get; } = new ConcurrentDictionary<(int x, int z), ChunkColumn>();
         //Cached sub chunks

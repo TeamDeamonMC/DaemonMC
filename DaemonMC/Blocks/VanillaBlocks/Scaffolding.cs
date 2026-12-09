@@ -14,6 +14,7 @@
             Hardness = 0;
             Opacity = 0;
 
+            States["bottom"] = (byte)0;
             States["stability"] = 0;
             States["stability_check"] = (byte)0;
         }

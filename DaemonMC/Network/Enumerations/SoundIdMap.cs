@@ -569,6 +569,15 @@
     { 608, "bucket.empty.land_animal" },
     { 609, "geyser_continuous_eruption_start" },
     { 610, "geyser_continuous_eruption_active" },
+    { 611, "mount" },
+    { 612, "dismount" },
+    { 613, "straw_bed.break_leave" },
+    { 614, "convert_to_frostbite" },
+    { 615, "convert_to_zombie" },
+    { 616, "crack" },
+    { 617, "ice_ball.throw" },
+    { 618, "record.flurry" },
+    { 619, "imitate.frostbite" },
         };
 
         public static string GetSound(int soundId)

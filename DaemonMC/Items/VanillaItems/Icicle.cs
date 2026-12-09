@@ -5,10 +5,10 @@ namespace DaemonMC.Items.VanillaItems
         public Icicle()
         {
             Name = "minecraft:icicle";
-            Id = -1247;
-            Version = 2;
-            ComponentBased = false;
-            ComponentData = "";
+            Id = 856;
+            Version = 1;
+            ComponentBased = true;
+            ComponentData = "CgAACgoAY29tcG9uZW50cwoPAGl0ZW1fcHJvcGVydGllcwEOAGFsbG93X29mZl9oYW5kAQEXAGNhbl9kZXN0cm95X2luX2NyZWF0aXZlAQMRAGNyZWF0aXZlX2NhdGVnb3J5AgAAAAgOAGNyZWF0aXZlX2dyb3VwAAADBgBkYW1hZ2UAAAAACBAAZW5jaGFudGFibGVfc2xvdAQAbm9uZQMRAGVuY2hhbnRhYmxlX3ZhbHVlAAAAAAEEAGZvaWwAAwsAZnJhbWVfY291bnQBAAAAAQ0AaGFuZF9lcXVpcHBlZAABEgBoaWRkZW5faW5fY29tbWFuZHMCAQ4AbGlxdWlkX2NsaXBwZWQAAw4AbWF4X3N0YWNrX3NpemVAAAAACg4AbWluZWNyYWZ0Omljb24KCAB0ZXh0dXJlcwgHAGRlZmF1bHQGAGljaWNsZQAABQwAbWluaW5nX3NwZWVkAACAPwEOAHNob3VsZF9kZXNwYXduAQEPAHN0YWNrZWRfYnlfZGF0YQADDQB1c2VfYW5pbWF0aW9uAAAAAAMMAHVzZV9kdXJhdGlvbgAAAAAACQkAaXRlbV90YWdzCAEAAAAmAG1pbmVjcmFmdDppc19waWNrYXhlX2l0ZW1fZGVzdHJ1Y3RpYmxlChYAbWluZWNyYWZ0OmJsb2NrX3BsYWNlcgEQAGFsaWduZWRQbGFjZW1lbnQACAUAYmxvY2sQAG1pbmVjcmFmdDppY2ljbGUBEQBjYW5Vc2VCbG9ja0FzSWNvbgEBEAByZXBsYWNlQmxvY2tJdGVtAQkGAHVzZV9vbgAAAAAAAAoWAG1pbmVjcmFmdDpkaXNwbGF5X25hbWUIBQB2YWx1ZRAAdGlsZS5pY2ljbGUubmFtZQAKHQBtaW5lY3JhZnQ6cHVibGlzaGVyX29uX3VzZV9vbgETAGF1dG9TdWNjZWVkT25DbGllbnQAAAAA";
         }
     }
 }

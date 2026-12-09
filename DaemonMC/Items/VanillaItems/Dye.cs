@@ -5,7 +5,7 @@ namespace DaemonMC.Items.VanillaItems
         public Dye()
         {
             Name = "minecraft:dye";
-            Id = 849;
+            Id = 850;
             Version = 2;
             ComponentBased = false;
             ComponentData = "";

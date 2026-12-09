@@ -1,8 +1,9 @@
-26.70 preview update.
+Added full support for 26.70.
 
-**Added** - Latest 26.70 preview protocol support. LevelDB and core version is still 26.60 but connections using 26.70 are supported now.
+**Added** - Support for mcworld 26.70 world format.
+- No action needed. Built-in world version upgrader will take care of this. World will be updated automatically with created backup.
 
-**Fixed** - CommandActions and ClientMovementPredictionSync packet warning.
+**Fixed** - Unsupported version error caused by wrong protocol number.
 
 Download `DaemonMC.exe` to get started or update the server on **Windows**.
 Download `DaemonMC` to get started or update the server on **Linux**.

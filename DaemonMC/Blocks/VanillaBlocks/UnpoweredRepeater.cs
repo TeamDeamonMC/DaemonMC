@@ -14,6 +14,7 @@
             Hardness = 0;
             Opacity = 0;
 
+            States["locked"] = (byte)0;
             States["minecraft:cardinal_direction"] = "south";
             States["repeater_delay"] = 0;
         }

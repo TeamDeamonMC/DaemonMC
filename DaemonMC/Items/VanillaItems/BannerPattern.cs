@@ -5,7 +5,7 @@ namespace DaemonMC.Items.VanillaItems
         public BannerPattern()
         {
             Name = "minecraft:banner_pattern";
-            Id = 850;
+            Id = 851;
             Version = 2;
             ComponentBased = false;
             ComponentData = "";
